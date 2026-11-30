@@ -97,7 +97,7 @@ function buildScreens(timeline) {
     const videoPosition = trial.data?.video_position_in_round;
     if (name === "usc_identity_prime") label = `Round ${round}: USC prime · ${trial.data.prime_id}`;
     if (name === "control_prime") label = `Round ${round}: control reflection · ${trial.data.prime_id}`;
-    if (name === "video") label = `Round ${round}: video ${videoPosition} of 2 · ${String(trial.video).split("/").pop()}`;
+    if (name === "video") label = `Round ${round}: video ${videoPosition} of 3 · ${String(trial.video).split("/").pop()}`;
     if (name === "ratings") label = `Round ${round}: video ${videoPosition} ratings`;
     const group = round ? `Round ${round}` : ["demographics", "USC_identification", "info"].includes(name) ? "Ending" : "Before the task";
     // Individual instruction pages can be opened without completing earlier
