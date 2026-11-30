@@ -2,30 +2,28 @@
 export const USC_LOGO_PATH = "assets/usc-logo.png";
 
 
-// --- Four USC identity primes ---
+// --- Three USC identity primes ---
 
 export const USC_PRIMES = [
     {
         id: "USC_prime_01",
         instructions:
-            "We are interested in learning about you as a USC student, please answer the following questions to help us learn more information about USC students.",
+    "We are interested in learning about you as a USC student, please answer the following questions to help us learn more information about USC students.",
         isPlaceholder: false,
-
         groups: [
+            {
+                name: "experiences",
+                title: "Please list two experiences USC students commonly share.",
+                fields: ["experience_1", "experience_2"]
+            },
             {
                 name: "behaviors",
                 title: "Please list two things USC students do relatively often.",
                 fields: ["behavior_1", "behavior_2"]
-            },
-            {
-                name: "values",
-                title: "Please list two values USC students endorse.",
-                fields: ["value_1", "value_2"]
             }
         ],
-
         reflection:
-            "Pick one of the values you listed above, and please briefly describe a time when a USC student exhibited this value."
+            "Pick one of the things you listed above, and please briefly describe a time when a USC student did this."
     },
 
     {
@@ -99,27 +97,44 @@ export const USC_PRIMES = [
 // Each control block has the same two question groups (two response boxes per
 // question) and short-answer box as the identity blocks. Replace only the
 // bracketed wording when the control materials are ready.
-export const CONTROL_PRIMES = Array.from({ length: 4 }, (_, index) => {
-    const number = index + 1;
-    return {
-        id: `CONTROL_prime_${String(number).padStart(2, "0")}`,
-        instructions: `[PLACEHOLDER: Control block ${number} instructions.]`,
-        isPlaceholder: true,
-        groups: [
-            {
-                name: "question_1",
-                title: `[PLACEHOLDER: Control block ${number}, question 1. Ask for two responses.]`,
-                fields: ["question_1_response_1", "question_1_response_2"]
-            },
-            {
-                name: "question_2",
-                title: `[PLACEHOLDER: Control block ${number}, question 2. Ask for two responses.]`,
-                fields: ["question_2_response_1", "question_2_response_2"]
-            }
+
+export const CONTROL_PRIMES = [
+    {
+        questions: [
+            "Please list two experiences you commonly have.",
+            "Please list two things you do relatively often."
         ],
-        reflection: `[PLACEHOLDER: Control block ${number}, short-answer question.]`
-    };
-});
+        reflection:
+            "Pick one of the things you listed above, and please briefly describe a time when you did this."
+    },
+    {
+        questions: [
+            "Please list two things you do relatively well.",
+            "Please list two values you endorse."
+        ],
+        reflection:
+            "Pick one of the values you listed above, and please briefly describe a time when you exhibited this value."
+    },
+    {
+        questions: [
+            "What are two things you are interested in?",
+            "What are two things that make you proud of yourself?"
+        ],
+        reflection:
+            "Please pick ONE of the points of pride you thought of. What is a time when you demonstrated it?"
+    }
+].map((wording, index) => ({
+    id: `CONTROL_prime_${String(index + 1).padStart(2, "0")}`,
+    instructions:
+        "We are interested in learning about you as an individual, please answer the following questions to help us learn more information about you.",
+    isPlaceholder: false,
+    groups: USC_PRIMES[index].groups.map((group, questionIndex) => ({
+        ...group,
+        title: wording.questions[questionIndex],
+        fields: [...group.fields]
+    })),
+    reflection: wording.reflection
+}));
 
 
 
