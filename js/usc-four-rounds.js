@@ -12,42 +12,66 @@ function assertPermutation(before, after, key, label) {
   }
 }
 
-// Calls shuffle separately for primes and videos. There is no fixed pairing.
+// note that its now 3 rounds not 4
 export function makeFourRoundPlan(videos, shuffle, condition = "usc_prime") {
   if (!["usc_prime", "control"].includes(condition)) {
     throw new Error('Condition must be "usc_prime" or "control".');
   }
-  if (!Array.isArray(videos) || videos.length !== 8) {
-    throw new Error("The four-round task needs exactly 8 selected main videos. Set one video list's selectionNum to 8 and list eight main filenames in config.js.");
+
+  if (!Array.isArray(videos) || videos.length !== 9) {
+    throw new Error(
+      "This task requires exactly 9 main videos. Set selectionNum to 9 in config.js."
+    );
   }
+
   if (typeof shuffle !== "function") {
-    throw new Error("Pass a shuffle function for the independent prime and video orders.");
+    throw new Error("Pass a shuffle function for the prime and video orders.");
   }
+
   if (videos.some(v => !v || typeof v.video !== "string" || !v.video.trim())) {
-    throw new Error("Each main video must have a nonempty video path from utils.setupMedia().");
+    throw new Error("Each main video must have a nonempty video path.");
   }
+
   if (videos.some(v => /REPLACE_WITH_VIDEO_/i.test(v.video))) {
-    throw new Error("Replace the four additional video filename placeholders in js/config.js with real filenames from assets/stimuli before running the study.");
+    throw new Error("Replace video filename placeholders before running the study.");
   }
+
   const normalizedVideos = videos.map(v => ({
     ...v,
     video_id: v.video_id ?? v.video.split("/").pop().replace(/\.mp4$/i, ""),
     list_name: v.list_name ?? "main"
   }));
-  if (new Set(normalizedVideos.map(v => v.video)).size !== 8 || new Set(normalizedVideos.map(v => String(v.video_id))).size !== 8) {
-    throw new Error("Use eight different main video files with unique video IDs.");
+
+  if (
+    new Set(normalizedVideos.map(v => v.video)).size !== 9 ||
+    new Set(normalizedVideos.map(v => String(v.video_id))).size !== 9
+  ) {
+    throw new Error("Use nine different videos with unique video IDs.");
   }
-  const primes = condition === "usc_prime" ? USC_PRIMES : CONTROL_PRIMES;
+
+  const availablePrimes =
+    condition === "usc_prime" ? USC_PRIMES : CONTROL_PRIMES;
+
+  if (!Array.isArray(availablePrimes) || availablePrimes.length < 3) {
+    throw new Error(
+      "Keep primes 1, 2, and 3 defined for each condition in usc-study-content.js."
+    );
+  }
+
+  const primes = availablePrimes.slice(0, 3);
   const primeOrder = shuffle([...primes]);
   const videoOrder = shuffle([...normalizedVideos]);
+
   assertPermutation(primes, primeOrder, p => p.id, "prime");
   assertPermutation(normalizedVideos, videoOrder, v => v.video, "video");
+
   return primeOrder.map((prime, index) => ({
     round: index + 1,
     prime,
-    videos: videoOrder.slice(index * 2, index * 2 + 2)
+    videos: videoOrder.slice(index * 3, index * 3 + 3)
   }));
 }
+
 
 function readResponse(value) {
   if (value && typeof value === "object" && !Array.isArray(value)) return value;
@@ -139,16 +163,16 @@ export function buildUscFourRoundExtension({
       video_id: video.video_id,
       video_path: video.video,
       video_position_in_round: index + 1,
-      video_sequence_number: (round - 1) * 2 + index + 1
+      video_sequence_number: (round - 1) * 3 + index + 1
     }))
   }));
   jsPsych.data.addProperties({
     condition,
-    task_design_version: "USC_four_rounds_eight_videos_v2",
+    task_design_version: "USC_three_rounds_nine_videos_v1",
     task_run_id: jsPsych.randomization.randomID(16),
-    main_trial_count: 8,
-    prime_count: 4,
-    videos_per_round: 2,
+    main_trial_count: 9,
+    prime_count: 3,
+    videos_per_round: 3,
     prime_order_planned: JSON.stringify(plan.map(r => r.prime.id)),
     prime_order_presented: JSON.stringify(plan.map(r => r.prime.id)),
     video_order: JSON.stringify(plan.flatMap(r => r.videos.map(v => v.video_id))),
@@ -186,7 +210,7 @@ export function buildUscFourRoundExtension({
         video_id: video.video_id,
         list_name: video.list_name,
         video_position_in_round: index + 1,
-        video_sequence_number: (round - 1) * 2 + index + 1
+        video_sequence_number: (round - 1) * 3 + index + 1
       };
       // Explicit paths preserve the existing video-description and rating trials.
       roundTrials.push({
@@ -285,7 +309,7 @@ export function buildUscFourRoundExtension({
         },
         data: {
             trial_name: "USC_identification",
-            assessment_time: "after_all_four_rounds",
+            assessment_time: "after_all_three_rounds",
             questionnaire: "Leach_2008_USC_referent_adaptation",
             questionnaire_version: "USC_5point_matrix_v2",
             item_count: 14,
