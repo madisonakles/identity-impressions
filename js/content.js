@@ -29,14 +29,21 @@ export const screenerContent = {
 
 // --- Traits List ---
 const traits = [
-    // name = name used in data, title = name shown in study, def = definition shown in instructions and tooltips
-    { name: "openness", title: "Open to new experiences", def: "willingness to try new things and to explore new ideas" },
-    { name: "conscientiousness", title: "Conscientious", def: "extent to which the person seems organized, hardworking, and goal-oriented" },
-    { name: "extraversion", title: "Extroverted", def: "extent to which the person seems energized by social interaction and enjoys being around other people" },
-    { name: "agreeableness", title: "Agreeable", def: "extent to which the person seems cooperative, kind, and trusting" },
-    { name: "neuroticism", title: "Neurotic", def: "extent to which the person seems prone to negative emotions such as anxiety, anger, and sadness" },
-    { name: "warmth", title: "Warm", def: "extent to which the person seems friendly, approachable, and likeable" },
-    { name: "competence", title: "Competent", def: "extent to which the person seems capable, skilled, and knowledgeable" },
+    { name: "adventurous", title: "Adventurous", def: "willingness to seek out new or unfamiliar experiences" },
+    { name: "cheerful", title: "Cheerful", def: "being happy, upbeat, and positive" },
+    { name: "cooperative", title: "Cooperative", def: "willingness to work well with other people" },
+    { name: "dutiful", title: "Dutiful", def: "taking obligations and responsibilities seriously" },
+    { name: "emotional", title: "Emotional", def: "experiencing feelings vividly or deeply" },
+    { name: "friendly", title: "Friendly", def: "being welcoming, sociable, and approachable" },
+    { name: "intellectual", title: "Intellectual", def: "being interested in ideas and enjoying thinking deeply" },
+    { name: "self_disciplined", title: "Self-disciplined", def: "staying focused and following through on tasks" },
+    { name: "sympathetic", title: "Sympathetic", def: "being understanding and concerned about other people's feelings" },
+    { name: "trustworthy", title: "Trustworthy", def: "being honest, reliable, and deserving of trust" },
+    { name: "angry", title: "Angry", def: "being prone to anger or irritation" },
+    { name: "anxious", title: "Anxious", def: "being prone to worry or nervousness" },
+    { name: "assertive", title: "Assertive", def: "expressing opinions confidently and taking initiative" },
+    { name: "cautious", title: "Cautious", def: "thinking carefully about potential risks before acting" },
+    { name: "depressed", title: "Depressed", def: "appearing sad, downcast, or low in spirits" }
 ];
 
 // --- Instructions ---
@@ -148,56 +155,49 @@ export const audioCheckContent = {
 
 // --- Rating Impressions ---
 
-// Dynamically builds sliders based on the traits list
 const traitSliders = traits.map(trait => ({
     type: "slider",
     name: trait.name,
-  title: `<span style="display:inline-flex;align-items:center;gap:6px;">${trait.title}<span class="tooltip-wrapper trait-info-tooltip" tabindex="0"><span class="trait-info-icon" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid currentColor;border-radius:50%;font:bold 13px/1 Arial,sans-serif;cursor:help;">?</span><span class="tooltip-box">${trait.def}</span></span></span>`,
-    min: 0,
-    max: 10,
-    defaultValue: 5,
+    title: `<span style="display:inline-flex;align-items:center;gap:6px;">${trait.title}<span class="tooltip-wrapper trait-info-tooltip" tabindex="0" role="note" aria-label="${trait.title}: ${trait.def}"><span class="trait-info-icon" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid currentColor;border-radius:50%;font:bold 13px/1 Arial,sans-serif;cursor:help;" aria-hidden="true">?</span><span class="tooltip-box" role="tooltip">${trait.def}</span></span></span>`,
+    min: 1,
+    max: 7,
+    step: 1,
+    isRequired: true,
+    requiredErrorText: "Please select a rating for this trait.",
     tooltipVisibility: "never",
     customLabels: [
-        {
-            value: 0,
-            text: "Least",
-            showValue: true
-        },
-        1,
+        { value: 1, text: "Not at all", showValue: true },
         2,
         3,
         4,
         5,
         6,
-        7,
-        8,
-        9,
-        {
-            value: 10,
-            text: "Most",
-            showValue: true
-        }
+        { value: 7, text: "Extremely well", showValue: true }
     ]
 }));
 
 export const ratingContent = {
-    autoAdvanceEnabled: true,
+    showQuestionNumbers: "off",
+    showProgressBar: "off",
+    widthMode: "responsive",
+    autoAdvanceEnabled: false,
     pages: [
         {
             title: "Rating Impressions",
-            elements:
-                [
-                    {
-                        type: "html",
-                        name: "instructions",
-                        html: "<p>Rate the person in the video on the following parameters.</p>"
-                    },
-                    ...traitSliders
-                ]
+            elements: [
+                {
+                    type: "html",
+                    name: "instructions",
+                    html: "<p>Thinking about the person you just watched, how well does each of the following traits describe this person?</p><p>Use <b>1 = Not at all</b> to <b>7 = Extremely well</b>. Please select a rating for every trait.</p>"
+                },
+                ...traitSliders
+            ]
         }
     ],
-    completeText: "Continue",
+    completeText: "Continue"
 };
+
+
 
 // --- Demographics ---
 
