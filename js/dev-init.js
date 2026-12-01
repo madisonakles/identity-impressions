@@ -79,60 +79,104 @@ const labels = {
 };
 const setupNames = new Set(["browser_check", "preload", "fullscreen", "re-fullscreen"]);
 
+
 function buildScreens(timeline) {
   const screens = [];
   const occurrences = new Map();
+
   for (const trial of timeline) {
-    // In the provided main.js, the only nested nodes are Safari/fullscreen
-    // gates. Main-round trials from usc-four-rounds.js are already flat.
     if (!trial || trial.timeline) continue;
+
     const name = trial.data?.trial_name;
     if (!name || setupNames.has(name)) continue;
+
     const round = trial.data?.round;
     const base = round ? `${name}_round_${round}` : name;
     const occurrence = (occurrences.get(base) || 0) + 1;
+
     occurrences.set(base, occurrence);
-    const id = occurrence === 1 ? base : `${base}_${occurrence}`;
+
+    const id =
+      occurrence === 1 ? base : `${base}_${occurrence}`;
+
     let label = labels[name] || name.replaceAll("_", " ");
-    const videoPosition = trial.data?.video_position_in_round;
-    if (name === "usc_identity_prime") label = `Round ${round}: USC prime · ${trial.data.prime_id}`;
-    if (name === "control_prime") label = `Round ${round}: control reflection · ${trial.data.prime_id}`;
-    if (name === "video") label = `Round ${round}: video ${videoPosition} of 3 · ${String(trial.video).split("/").pop()}`;
-    if (name === "ratings") label = `Round ${round}: video ${videoPosition} ratings`;
-    const group = round ? `Round ${round}` : ["demographics", "USC_identification", "info"].includes(name) ? "Ending" : "Before the task";
-    // Individual instruction pages can be opened without completing earlier
-    // pages. Other surveys retain their original complete page structure.
-       if (
-        ["instructions", "demographics"].includes(name) &&
-        Array.isArray(trial.survey_json?.pages) &&
-        trial.survey_json.pages.length > 1
+
+    if (name === "usc_identity_prime") {
+      label = `Round ${round}: USC prime · ${trial.data.prime_id}`;
+    }
+
+    if (name === "control_prime") {
+      label = `Round ${round}: Individual prime · ${trial.data.prime_id}`;
+    }
+
+    if (name === "video") {
+      label = `Round ${round}: video · ${String(trial.video).split("/").pop()}`;
+    }
+
+    if (name === "ratings") {
+      label = `Round ${round}: video ratings`;
+    }
+
+    const group = round
+      ? `Round ${round}`
+      : ["demographics", "USC_identification", "info"].includes(name)
+        ? "Ending"
+        : "Before the task";
+
+    if (
+      ["instructions", "demographics", "USC_identification"].includes(name) &&
+      Array.isArray(trial.survey_json?.pages) &&
+      trial.survey_json.pages.length > 1
     ) {
-        trial.survey_json.pages.forEach((page, index) => {
-            const pageLabel =
-                page.name === "feedback_page"
-                    ? "Feedback"
-                    : `${label} · page ${index + 1}`;
+      const pageLabels = {
+        feedback_page: "Feedback",
+        USC_identification_page: "USC identification · 14 items",
+        group_proto_description_page: "Ideal USC student · written description",
+        group_proto_followups_page: "Ideal USC student · follow-up questions",
+        group_proto_traits_page: "Ideal USC student · 15 traits",
+        group_proto_self_traits_page: "Self ratings · 15 traits"
+      };
 
-            screens.push({
-                id: `${id}_page_${index + 1}`,
-                label: pageLabel,
-                group,
+      const isEndSurvey = name === "USC_identification";
 
-                trial: {
-                    ...trial,
+      trial.survey_json.pages.forEach((page, index) => {
+        screens.push({
+          id: `${id}_page_${index + 1}`,
+          label:
+            pageLabels[page.name] || `${label} · page ${index + 1}`,
+          group,
 
-                    survey_json: {
-                        ...trial.survey_json,
-                        pages: [page]
-                    }
-                }
-            });
+          trial: {
+            ...trial,
+
+            survey_json: {
+              ...trial.survey_json,
+              pages: isEndSurvey
+                ? trial.survey_json.pages
+                : [page]
+            },
+
+            survey_function(survey) {
+              trial.survey_function?.(survey);
+
+              if (isEndSurvey) {
+                survey.currentPageNo = index;
+              }
+            }
+          }
         });
+      });
     } else {
-        screens.push({ id, label, group, trial });
+      screens.push({ id, label, group, trial });
     }
   }
-  if (!screens.length) throw new Error("No named screens found. This navigator expects the main.js and four-round add-on used in your study.");
+
+  if (!screens.length) {
+    throw new Error(
+      "No named screens found. Check the study timeline."
+    );
+  }
+
   return screens;
 }
 
