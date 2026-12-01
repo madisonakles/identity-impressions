@@ -1,6 +1,11 @@
 import {
-  USC_PRIMES, CONTROL_PRIMES, LEACH_USC_ITEMS, LEACH_COMPONENTS,
-  USC_IDENTIFICATION_CONTENT, makeUscPrimeSurvey
+  USC_PRIMES,
+  CONTROL_PRIMES,
+  LEACH_USC_ITEMS,
+  LEACH_COMPONENTS,
+  USC_IDENTIFICATION_CONTENT,
+  makeUscPrimeSurvey,
+  configureUscEndSurvey
 } from "./usc-study-content.js";
 
 function copyJson(value) { return JSON.parse(JSON.stringify(value)); }
@@ -223,36 +228,56 @@ export function buildUscFourRoundExtension({
       });
     }
   }
-    const identificationTrial = {
-        type: surveyPlugin,
-        survey_json: copyJson(USC_IDENTIFICATION_CONTENT),
+   const identificationTrial = {
+  type: surveyPlugin,
+  survey_json: copyJson(USC_IDENTIFICATION_CONTENT),
+  survey_function: configureUscEndSurvey,
 
-        // Require every row with either current or older SurveyJS.
-               survey_function: function (survey) {
-            survey.widthMode = "responsive";
-            survey.width = "100%";
+  data: {
+    trial_name: "USC_identification",
+    assessment_time: "after_all_three_rounds",
+    questionnaire: "Leach_2008_USC_referent_adaptation",
+    questionnaire_version: "USC_5point_matrix_v3_with_prototypes",
+    item_count: 14,
+    response_min: 1,
+    response_max: 5,
+    prototype_trait_count: 15,
+    prototype_response_min: 1,
+    prototype_response_max: 7,
 
-            const matrix = survey.getQuestionByName(
-                "USC_identification_matrix"
-            );
+    item_display_order: JSON.stringify(
+      LEACH_USC_ITEMS.map(item => item.id)
+    ),
 
-            if (!matrix) return;
+    condition
+  },
 
-            matrix.width = "100%";
-            matrix.rowTitleWidth = "40%";
-            matrix.columnMinWidth = "0px";
+  on_finish(data) {
+    Object.assign(data, scoreLeachUsc(data.response));
 
-            if ("eachRowRequired" in matrix) {
-                matrix.eachRowRequired = true;
-            } else {
-                matrix.isAllRowRequired = true;
-            }
+    const response = readResponse(data.response);
 
-            survey.onAfterRenderQuestion.add(function (sender, options) {
-                if (
-                    options.question.name !==
-                    "USC_identification_matrix"
-                ) return;
+    data.group_proto_resp = response.group_proto_resp ?? null;
+
+    for (const name of [
+      "group_proto_self",
+      "group_proto_motive",
+      "group_proto_possible"
+    ]) {
+      data[name] = response[name] ?? null;
+    }
+
+    data.group_prototype_ratings_json = JSON.stringify(
+      response.group_proto_trait ?? {}
+    );
+
+    data.self_trait_ratings_json = JSON.stringify(
+      response.group_proto_traitSlf ?? {}
+    );
+  }
+};
+  
+  return;
 
                 const root = options.htmlElement;
                 root.classList.add("usc-identification-fit");
