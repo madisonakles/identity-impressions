@@ -271,91 +271,15 @@ export function buildUscFourRoundExtension({
       response.group_proto_trait ?? {}
     );
 
-    data.self_trait_ratings_json = JSON.stringify(
+      data.self_trait_ratings_json = JSON.stringify(
       response.group_proto_traitSlf ?? {}
     );
   }
 };
-  
-  return;
 
-                const root = options.htmlElement;
-                root.classList.add("usc-identification-fit");
-
-                const doc = root.ownerDocument;
-
-                if (
-                    doc.getElementById("usc-identification-fit-style")
-                ) return;
-
-                const style = doc.createElement("style");
-                style.id = "usc-identification-fit-style";
-
-                style.textContent = `
-                    .usc-identification-fit {
-                        min-width: 0 !important;
-                        max-width: 100% !important;
-                        box-sizing: border-box;
-                    }
-
-                    .usc-identification-fit table {
-                        width: 100% !important;
-                        min-width: 0 !important;
-                        max-width: 100% !important;
-                        table-layout: fixed !important;
-                    }
-
-                    .usc-identification-fit th,
-                    .usc-identification-fit td {
-                        min-width: 0 !important;
-                        padding: 8px 6px !important;
-                        white-space: normal !important;
-                        overflow-wrap: anywhere;
-                    }
-
-                    .usc-identification-fit tr > :first-child,
-                    .usc-identification-fit col:first-child {
-                        width: 40% !important;
-                    }
-
-                    .usc-identification-fit tr > :not(:first-child),
-                    .usc-identification-fit col:not(:first-child) {
-                        width: 12% !important;
-                    }
-
-                    .usc-identification-fit .sv-string-viewer {
-                        white-space: normal !important;
-                        overflow-wrap: anywhere;
-                    }
-                `;
-
-                doc.head.append(style);
-            });
-        },
-        data: {
-            trial_name: "USC_identification",
-            assessment_time: "after_all_three_rounds",
-            questionnaire: "Leach_2008_USC_referent_adaptation",
-            questionnaire_version: "USC_5point_matrix_v2",
-            item_count: 14,
-            response_min: 1,
-            response_max: 5,
-
-            item_display_order: JSON.stringify(
-                LEACH_USC_ITEMS.map(item => item.id)
-            ),
-
-            condition: condition
-        },
-
-        on_finish: function (data) {
-            Object.assign(data, scoreLeachUsc(data.response));
-        }
-    };
-
-    return {
-        roundTrials,
-        identificationTrial,
-        plan: planForData
-    };
+  return {
+    roundTrials,
+    identificationTrial,
+    plan: planForData
+  };
 }
