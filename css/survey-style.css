@@ -83,3 +83,34 @@ ol.bold-numbers>li::marker {
     visibility: visible;
     opacity: 1;
 }
+
+/* Improve spacing and wrapping in matrix column headings */
+body .jspsych-content
+:is(.usc-end-matrix, .usc-identification-fit, .sd-matrix, .sv-matrix)
+:is(thead th, thead td, .sd-table__cell--header, .sv-table__cell--header) {
+    padding: 8px 4px !important;
+    font-size: 14px !important;
+    line-height: 1.35 !important;
+    vertical-align: top !important;
+    height: auto !important;
+
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: none !important;
+}
+
+/* Keep words intact inside the headings */
+body .jspsych-content
+:is(.usc-end-matrix, .usc-identification-fit, .sd-matrix, .sv-matrix)
+:is(thead th, thead td, .sd-table__cell--header, .sv-table__cell--header)
+.sv-string-viewer {
+    display: inline !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: normal !important;
+    hyphens: none !important;
+}
