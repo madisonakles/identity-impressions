@@ -381,3 +381,378 @@ export function makeUscPrimeSurvey(prime, { showUscLogo = true } = {}) {
         ]
     };
 }
+function appendUscPrototypePages() {
+  const traits = [
+    "Adventurous", "Cheerful", "Cooperative", "Dutiful", "Emotional",
+    "Friendly", "Intellectual", "Self-disciplined", "Sympathetic",
+    "Trustworthy", "Angry", "Anxious", "Assertive", "Cautious", "Depressed"
+  ];
+
+  function scale(first, middle, last) {
+    return Array.from({ length: 7 }, (_, index) => {
+      const value = index + 1;
+      const label =
+        value === 1 ? first :
+        value === 4 ? middle :
+        value === 7 ? last : "";
+
+      return {
+        value,
+        text: `${value}.${label ? " " + label : ""}`
+      };
+    });
+  }
+
+  function rating(name, title, choices) {
+    return {
+      type: "radiogroup",
+      name,
+      title,
+      isRequired: true,
+      colCount: 0,
+      choices
+    };
+  }
+
+  function matrix(name, title, first, middle, last) {
+    return {
+      type: "matrix",
+      name,
+      title,
+      isRequired: true,
+      eachRowRequired: true,
+      isAllRowRequired: true,
+      requiredErrorText: "Please select one response for every trait.",
+      width: "100%",
+      rowTitleWidth: "28%",
+      columnMinWidth: "0px",
+
+      rows: traits.map(text => ({
+        value: text.toLowerCase().replace(/[^a-z0-9]+/g, "_"),
+        text
+      })),
+
+      columns: scale(first, middle, last)
+    };
+  }
+
+  USC_IDENTIFICATION_CONTENT.pageNextText = "Continue";
+  USC_IDENTIFICATION_CONTENT.pagePrevText = "Back";
+
+  const replacedPages = new Set([
+    "group_proto_description_page",
+    "group_proto_followups_page",
+    "group_proto_traits_page",
+    "group_proto_self_traits_page"
+  ]);
+
+  USC_IDENTIFICATION_CONTENT.pages =
+    USC_IDENTIFICATION_CONTENT.pages.filter(
+      page => !replacedPages.has(page.name)
+    );
+
+  USC_IDENTIFICATION_CONTENT.pages.push(
+    {
+      name: "group_proto_description_page",
+      title: "Group perception (USC)",
+
+      elements: [
+        {
+          type: "html",
+          name: "group_proto_instructions",
+          html: `
+            <p>
+              Imagine an <b>ideal USC student</b>.
+              In a few sentences, describe what this ideal USC
+              student should be like. For example, you can write
+              about the following:
+            </p>
+            <ul>
+              <li>What traits or qualities should this person possess?</li>
+              <li>What are this person's typical behaviors within the group?</li>
+              <li>What does this person value the most?</li>
+              <li>What accomplishments should this person have?</li>
+            </ul>
+          `
+        },
+        {
+          type: "comment",
+          name: "group_proto_resp",
+          title: "Your description",
+          rows: 6,
+          isRequired: true,
+
+          validators: [
+            {
+              type: "text",
+              minLength: 50,
+              text: "Please write at least 50 characters."
+            },
+            {
+              type: "regex",
+              regex: "\\S",
+              text: "Please enter a response."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      name: "group_proto_followups_page",
+      title: "Your description of the ideal USC student",
+
+      description: "{group_proto_resp}",
+
+      elements: [
+        rating(
+          "group_proto_self",
+          "Consider your description of the ideal USC student above. To what extent does it describe you?",
+          scale("Not accurate at all", "", "Very accurate description")
+        ),
+        rating(
+          "group_proto_motive",
+          "Consider your description of the ideal USC student above. How much do you want to become like that/stay that way in the future?",
+          scale("Not at all", "Moderately", "Very much")
+        ),
+        rating(
+          "group_proto_possible",
+          "Consider your description of the ideal USC student above. How easily can you imagine yourself becoming like that/staying that way in the future?",
+          scale("Not at all", "", "Very easily")
+        )
+      ]
+    },
+    {
+      name: "group_proto_traits_page",
+      title: "The ideal USC student",
+
+      elements: [
+        matrix(
+          "group_proto_trait",
+          "Consider the ideal USC student. How essential is each of the following traits for this ideal USC student?",
+          "Not essential at all",
+          "Moderately important",
+          "Very essential"
+        )
+      ]
+    },
+    {
+      name: "group_proto_self_traits_page",
+      title: "Describing yourself",
+
+      elements: [
+        matrix(
+          "group_proto_traitSlf",
+          "Consider the traits and skills you saw before. How well does each trait/skill describe you?",
+          "Does not describe me at all",
+          "Describes me moderately well",
+          "Describes me very well"
+        )
+      ]
+    }
+  );
+}
+
+appendUscPrototypePages();
+
+export function configureUscEndSurvey(survey) {
+  survey.widthMode = "responsive";
+  survey.width = "100%";
+
+  const observers = new Map();
+
+  for (const question of survey.getAllQuestions()) {
+    question.width = "100%";
+    question.minWidth = "0px";
+
+    if (question.getType() === "matrix") {
+      question.columnMinWidth = "0px";
+      question.rowTitleWidth =
+        question.columns.length === 5 ? "40%" : "28%";
+
+      if ("eachRowRequired" in question) {
+        question.eachRowRequired = true;
+      } else {
+        question.isAllRowRequired = true;
+      }
+    }
+  }
+
+  survey.onAfterRenderPage.add((_sender, options) => {
+    options.htmlElement.classList.add("usc-end-page");
+  });
+
+  survey.onAfterRenderQuestion.add(
+    (_sender, { question, htmlElement: root }) => {
+      const doc = root.ownerDocument;
+
+      if (!doc.getElementById("usc-end-fit-v3")) {
+        const style = doc.createElement("style");
+        style.id = "usc-end-fit-v3";
+
+        style.textContent = `
+          .usc-end-page,
+          .usc-end-page .sd-row,
+          .usc-end-page .sd-question,
+          .usc-end-page .sd-question__content,
+          .usc-end-page .sv-row,
+          .usc-end-page .sv-question,
+          .usc-end-page .sv-question__content {
+            box-sizing: border-box;
+            min-width: 0 !important;
+            max-width: 100% !important;
+          }
+
+          .usc-end-matrix,
+          .usc-end-matrix *,
+          .usc-end-scale * {
+            box-sizing: border-box;
+          }
+
+          .usc-end-matrix .sd-table-wrapper,
+          .usc-end-matrix .sv-matrix {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+          }
+
+          .usc-end-matrix[data-end-mode="table"] table {
+            width: 100% !important;
+            min-width: 0 !important;
+            max-width: 100% !important;
+            table-layout: fixed !important;
+          }
+
+          .usc-end-matrix th,
+          .usc-end-matrix td {
+            min-width: 0 !important;
+            padding: 8px 4px !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere;
+          }
+
+          .usc-end-matrix[data-end-mode="table"] tr > :first-child:not([colspan]),
+          .usc-end-matrix[data-end-mode="table"] col:first-child {
+            width: var(--end-row-width) !important;
+          }
+
+          .usc-end-matrix[data-end-mode="table"] tr > :not(:first-child):not([colspan]),
+          .usc-end-matrix[data-end-mode="table"] col:not(:first-child) {
+            width: var(--end-choice-width) !important;
+          }
+
+          .usc-end-matrix td[colspan] {
+            width: auto !important;
+          }
+
+          .usc-end-matrix .sv-string-viewer,
+          .usc-end-scale .sv-string-viewer,
+          .usc-end-page .sd-element__erbox,
+          .usc-end-page .sd-question__erbox,
+          .usc-end-page .sv-question__erbox,
+          .usc-end-page .sd-error,
+          .usc-end-page .sv-error,
+          .usc-end-page .sd-error__item {
+            min-width: 0 !important;
+            max-width: 100% !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere;
+          }
+
+          .usc-end-scale .sd-selectbase,
+          .usc-end-scale .sv-selectbase {
+            display: grid !important;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px 4px;
+          }
+
+          .usc-end-scale .sd-selectbase__column,
+          .usc-end-scale .sv-selectbase__column {
+            display: contents !important;
+          }
+
+          .usc-end-scale .sd-item,
+          .usc-end-scale .sv-item {
+            min-width: 0 !important;
+            width: auto !important;
+            margin: 0 !important;
+          }
+
+          .usc-end-scale .sd-selectbase__label,
+          .usc-end-scale .sv-selectbase__label {
+            display: flex !important;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0;
+            margin: 0 !important;
+            white-space: normal;
+            text-align: center;
+          }
+
+          .usc-end-scale .sd-item__control-label,
+          .usc-end-scale .sv-item__control-label {
+            margin: 0 !important;
+            white-space: normal !important;
+            overflow-wrap: anywhere;
+          }
+
+          @media (max-width: 640px) {
+            .usc-end-scale .sd-selectbase,
+            .usc-end-scale .sv-selectbase {
+              grid-template-columns:
+                repeat(auto-fit, minmax(80px, 1fr));
+            }
+          }
+        `;
+
+        doc.head.append(style);
+      }
+
+      if (question.getType() === "radiogroup") {
+        root.classList.add("usc-end-scale");
+      }
+
+      if (question.getType() !== "matrix") return;
+
+      observers.get(question.name)?.disconnect();
+      root.classList.add("usc-end-matrix");
+
+      const rowWidth = question.columns.length === 5 ? 40 : 28;
+
+      root.style.setProperty("--end-row-width", `${rowWidth}%`);
+      root.style.setProperty(
+        "--end-choice-width",
+        `${(100 - rowWidth) / question.columns.length}%`
+      );
+
+      const fit = () => {
+        if (!root.isConnected || !root.clientWidth) return;
+
+        const mode =
+          "displayMode" in question && root.clientWidth < 600
+            ? "list"
+            : "table";
+
+        root.dataset.endMode = mode;
+
+        if (
+          "displayMode" in question &&
+          question.displayMode !== mode
+        ) {
+          question.displayMode = mode;
+        }
+      };
+
+      fit();
+
+      if (typeof ResizeObserver === "function") {
+        const observer = new ResizeObserver(fit);
+        observer.observe(root);
+        observers.set(question.name, observer);
+      }
+    }
+  );
+
+  survey.onComplete.add(() => {
+    observers.forEach(observer => observer.disconnect());
+  });
+}
