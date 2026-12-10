@@ -3,6 +3,8 @@ export const config = {
     // Video stimuli filepath
     VIDEO_PATH: "assets/stimuli",
 
+    DATAPIPE_EXPERIMENT_ID: "Qt5GPSgugGRy",
+
     // When enabled, shuffles order of all videos
     // Note: this overrides ALL other shuffle parameters
     SHUFFLE_ALL: true,
@@ -15,7 +17,7 @@ export const config = {
     EXCLUSIVE_INDEX_MODE: false,
     
     // Link participants are redirected to 2 seconds after seeing the completion message
-    COMPLETION_LINK: "https://app.prolific.co/submissions/complete?cc=????????",
+    COMPLETION_LINK: "",
 
     // Link participants are redirected to 2 seconds after seeing the failure message
     FAILURE_LINK: "https://app.prolific.co/submissions/complete?cc=????????",
@@ -24,7 +26,7 @@ export const config = {
     DEBUG_LOGS: false,
 
     // When enabled, saves data locally
-    DEBUG_SAVE: true,
+    DEBUG_SAVE: false,
 
     // When enabled, videos end at 5 seconds
     DEBUG_QUICK: false
