@@ -17,7 +17,7 @@ export const config = {
     EXCLUSIVE_INDEX_MODE: false,
     
     // Link participants are redirected to 2 seconds after seeing the completion message
-    COMPLETION_LINK: "",
+    COMPLETION_LINK: "https://usc.sona-systems.com/webstudy_credit.aspx?experiment_id=1841&credit_token=2882ae4bcb504b0aa4432f544d8868ce&survey_code=XXXX",
 
     // Link participants are redirected to 2 seconds after seeing the failure message
     FAILURE_LINK: "https://app.prolific.co/submissions/complete?cc=????????",
